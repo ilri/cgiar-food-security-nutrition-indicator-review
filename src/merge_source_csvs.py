@@ -1,0 +1,611 @@
+#!/usr/bin/env python3
+#
+# merge_source_csvs.py v0.0.1
+#
+# SPDX-License-Identifier: GPL-3.0-only
+#
+
+import logging
+
+import pandas as pd
+
+import util
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+logging.basicConfig(format="%(message)s")
+
+# Enable copy on write
+pd.options.mode.copy_on_write = True
+
+# Read all source CSVs into data frames. Use categorical dtype for some fields
+# that have a limited number of values. Use the pyarrow dtype backend because
+# pyarrow dtypes use significantly less memory than pandas default dtypes.
+df_cgspace = pd.read_csv(
+    "data/cgspace.csv",
+    dtype={
+        "dcterms.accessRights": "category",
+        "dcterms.language": "category",
+        "dcterms.license": "category",
+        "dcterms.type": "category",
+        "dcterms.issued": "string[pyarrow]",  # Force dates to be strings
+        "dcterms.available": "string[pyarrow]",  # Force dates to be strings
+    },
+    dtype_backend="pyarrow",
+)
+
+# Rename columns to be more human readable
+df_cgspace = df_cgspace.rename(
+    columns={
+        "dc.title": "Title",
+        "dc.contributor.author": "Authors",
+        "cg.contributor.affiliation": "Author affiliations",
+        "dcterms.abstract": "Abstract",
+        "cg.contributor.donor": "Funders",
+        "cg.identifier.doi": "DOI",
+        "dcterms.issued": "Publication date",
+        "dcterms.available": "Publication date (Online)",
+        "dcterms.language": "Language",
+        "cg.journal": "Journal",
+        "cg.issn": "ISSN",
+        "cg.volume": "Volume",
+        "cg.issue": "Issue",
+        "dcterms.extent": "Pages",
+        "dcterms.publisher": "Publisher",
+        "dcterms.subject": "Keywords",
+        "cg.coverage.country": "Countries",
+        "dcterms.accessRights": "Access rights",
+        "dcterms.license": "Usage rights",
+        "dcterms.type": "Type",
+        "dc.identifier.uri": "Repository link",
+    }
+)
+
+# Rename some MEL types on CGSpace
+df_cgspace["Type"] = df_cgspace["Type"].str.replace(
+    r"^Other \([Tt]hesis\)$", "Thesis", regex=True
+)
+
+df_melspace = pd.read_csv(
+    "data/melspace.csv",
+    dtype={
+        "dc.identifier.status": "category",
+        "dc.language": "category",
+        "dc.rights": "category",
+        "dc.type": "category",
+        "dcterms.issued": "string[pyarrow]",
+        "dcterms.available": "string[pyarrow]",
+    },
+    dtype_backend="pyarrow",
+)
+
+# Concatenate authors. MELSpace uses dc.creator as the first author, and
+# dc.contributor for the other authors. This is not very clever, but I can't
+# figure out how to deal with missing data, so I fill it with a placeholder
+# text I can replace.
+df_melspace["Authors"] = (
+    df_melspace["dc.creator"]
+    .fillna("MISSING DATA")
+    .astype(str)
+    .str.cat(df_melspace["dc.contributor"].fillna("MISSING DATA").astype(str), sep="; ")
+)
+
+# Replace MISSING DATA
+# See: https://regex101.com/r/JeGDid/1
+df_melspace["Authors"] = df_melspace["Authors"].str.replace(
+    r"((;\s)?MISSING DATA(;\s)?)", "", regex=True
+)
+
+df_melspace["Keywords"] = (
+    df_melspace["cg.subject.agrovoc"]
+    .fillna("MISSING DATA")
+    .astype(str)
+    .str.cat(df_melspace["dc.subject"].fillna("MISSING DATA").astype(str), sep="; ")
+)
+
+df_melspace["Keywords"] = df_melspace["Keywords"].str.replace(
+    r"((;\s)?MISSING DATA(;\s)?)", "", regex=True
+)
+
+df_melspace = df_melspace.rename(
+    columns={
+        "dc.title": "Title",
+        "cg.contributor.center": "Author affiliations",
+        "dc.description.abstract": "Abstract",
+        "cg.contributor.funder": "Funders",
+        "cg.identifier.doi": "DOI",
+        "dcterms.issued": "Publication date",
+        "dcterms.available": "Publication date (Online)",
+        "dc.language": "Language",
+        "cg.journal": "Journal",
+        "cg.issn": "ISSN",
+        "cg.volume": "Volume",
+        "cg.issue": "Issue",
+        "dcterms.extent": "Pages",
+        "dc.publisher": "Publisher",
+        "cg.coverage.country": "Countries",
+        "dc.identifier.status": "Access rights",
+        "dc.rights": "Usage rights",
+        "dc.type": "Type",
+        "dc.identifier.uri": "Repository link",
+    }
+)
+
+df_worldfish = pd.read_csv(
+    "data/worldfish.csv",
+    dtype={
+        "cg.identifier.status": "category",
+        "dc.language": "category",
+        "dc.rights": "category",
+        "dc.type": "category",
+        "dc.date.issued": "string[pyarrow]",
+    },
+    dtype_backend="pyarrow",
+)
+
+df_worldfish["Keywords"] = (
+    df_worldfish["dc.subject"]
+    .fillna("MISSING DATA")
+    .astype(str)
+    .str.cat(
+        df_worldfish["cg.subject.agrovoc"].fillna("MISSING DATA").astype(str), sep="; "
+    )
+)
+
+df_worldfish["Keywords"] = df_worldfish["Keywords"].str.replace(
+    r"((;\s)?MISSING DATA(;\s)?)", "", regex=True
+)
+
+df_worldfish = df_worldfish.rename(
+    columns={
+        "dc.title": "Title",
+        "dc.creator": "Authors",
+        "cg.contributor.affiliation": "Author affiliations",
+        "dc.description.abstract": "Abstract",
+        "cg.contributor.funder": "Funders",
+        "dc.identifier.doi": "DOI",
+        "dc.date.issued": "Publication date",
+        "dc.language": "Language",
+        "dc.source": "Journal",
+        "dc.identifier.issn": "ISSN",
+        "dc.publisher": "Publisher",
+        "cg.coverage.country": "Countries",
+        "cg.identifier.status": "Access rights",
+        "dc.rights": "Usage rights",
+        "dc.type": "Type",
+        "dc.identifier.uri": "Repository link",
+    }
+)
+
+# Rename some MEL types on WorldFish
+df_worldfish["Type"] = df_worldfish["Type"].str.replace(
+    r"^Other \([Tt]hesis\)$", "Thesis", regex=True
+)
+
+df_cifor = pd.read_csv(
+    "data/cifor.csv",
+    dtype={
+        "dc.language.iso": "category",
+        "dc.rights.uri": "category",
+        "dc.type": "category",
+        "dcterms.issued": "string[pyarrow]",
+        "dcterms.available": "string[pyarrow]",
+    },
+    dtype_backend="pyarrow",
+)
+
+df_cifor["Keywords"] = (
+    df_cifor["dc.subject"]
+    .fillna("MISSING DATA")
+    .astype(str)
+    .str.cat(df_cifor["cg.subject.cifor"].fillna("MISSING DATA").astype(str), sep="; ")
+)
+
+df_cifor["Keywords"] = df_cifor["Keywords"].str.replace(
+    r"((;\s)?MISSING DATA(;\s)?)", "", regex=True
+)
+
+# Concatenate affiliations
+df_cifor["Author affiliations"] = (
+    df_cifor["cg.contributor.affiliation"]
+    .fillna("MISSING DATA")
+    .astype(str)
+    .str.cat(
+        df_cifor["cg.contributor.center"].fillna("MISSING DATA").astype(str), sep="; "
+    )
+)
+
+df_cifor["Author affiliations"] = df_cifor["Author affiliations"].str.replace(
+    r"((;\s)?MISSING DATA(;\s)?)", "", regex=True
+)
+
+df_cifor = df_cifor.rename(
+    columns={
+        "dc.title": "Title",
+        "dc.contributor.author": "Authors",
+        "dc.description.abstract": "Abstract",
+        "cg.contributor.donor": "Funders",
+        "dc.identifier.doi": "DOI",
+        "dcterms.issued": "Publication date",
+        "dcterms.available": "Publication date (Online)",
+        "dc.language.iso": "Language",
+        "dc.source.title": "Journal",
+        "dc.identifier.issn": "ISSN",
+        "dc.publisher.name": "Publisher",
+        "cg.coverage.country": "Countries",
+        "dc.rights.uri": "Usage rights",
+        "dc.type": "Type",
+        "dc.identifier.uri": "Repository link",
+    }
+)
+
+# Fix CIFOR handle links
+df_cifor["Repository link"] = df_cifor["Repository link"].str.replace(
+    "#/", "https://data.cifor-icraf.org/dspace/handle/"
+)
+
+df_cimmyt = pd.read_csv(
+    "data/cimmyt.csv",
+    dtype={
+        "dc.rights.accesslevel": "category",
+        "dc.type": "category",
+        "dc.date.issued": "string[pyarrow]",
+    },
+    dtype_backend="pyarrow",
+)
+
+# CIMMYT uses three fields for abstracts so we need to concatenate them in order
+# of prevalence in their repository.
+#   - dc.description.abstract: 3000
+#   - dc.description: 2800
+#   - dcterms.description: 1500
+df_cimmyt["Abstract"] = (
+    df_cimmyt["dc.description.abstract"]
+    .fillna("MISSING DATA")
+    .astype(str)
+    .str.cat(df_cimmyt["dc.description"].fillna("MISSING DATA").astype(str))
+    .fillna("MISSING DATA")
+    .astype(str)
+    .str.cat(df_cimmyt["dcterms.description"].fillna("MISSING DATA").astype(str))
+)
+
+df_cimmyt["Abstract"] = df_cimmyt["Abstract"].str.replace(
+    r"((;\s)?MISSING DATA(;\s)?)", "", regex=True
+)
+
+df_cimmyt["Keywords"] = (
+    df_cimmyt["dc.subject.agrovoc"]
+    .fillna("MISSING DATA")
+    .astype(str)
+    .str.cat(df_cimmyt["dc.subject.other"].fillna("MISSING DATA").astype(str), sep="; ")
+)
+
+df_cimmyt["Keywords"] = df_cimmyt["Keywords"].str.replace(
+    r"((;\s)?MISSING DATA(;\s)?)", "", regex=True
+)
+
+df_cimmyt["Language"] = (
+    df_cimmyt["dc.language"]
+    .fillna("MISSING DATA")
+    .astype(str)
+    .str.cat(df_cimmyt["dcterms.language"].fillna("MISSING DATA").astype(str), sep="; ")
+)
+
+df_cimmyt["Language"] = df_cimmyt["Language"].str.replace(
+    r"((;\s)?MISSING DATA(;\s)?)", "", regex=True
+)
+
+df_cimmyt = df_cimmyt.rename(
+    columns={
+        "dc.title": "Title",
+        "dc.creator": "Authors",
+        "dc.creator.corporate": "Author affiliations",
+        "dc.relation.funderName": "Funders",
+        "dc.identifier.doi": "DOI",
+        "dc.date.issued": "Publication date",
+        "dc.source.journal": "Journal",
+        "dc.source.issn": "ISSN",
+        "dc.source.volume": "Volume",
+        "dc.source.issue": "Issue",
+        "dc.description.pages": "Pages",
+        "dc.publisher": "Publisher",
+        "dc.coverage.countryfocus": "Countries",
+        "dc.type": "Type",
+        "dc.identifier.uri": "Repository link",
+    }
+)
+
+df_cimmyt["Type"] = df_cimmyt["Type"].str.replace(
+    r"^Article$", "Journal Article", regex=True
+)
+
+df_icrisat = pd.read_csv(
+    "data/icrisat-filtered.csv",
+    dtype={
+        "Publication date": "string[pyarrow]",
+        "Type": "category",
+    },
+    dtype_backend="pyarrow",
+)
+
+# Rename to match other sources
+df_icrisat = df_icrisat.rename(
+    columns={
+        "Subjects": "Keywords",
+    }
+)
+
+# Rename ICRISAT types to match other sources
+df_icrisat["Type"] = df_icrisat["Type"].str.replace(
+    r"^article$", "Journal Article", regex=True
+)
+df_icrisat["Type"] = df_icrisat["Type"].str.replace(r"^book$", "Book", regex=True)
+df_icrisat["Type"] = df_icrisat["Type"].str.replace(
+    r"^book_section$", "Book Chapter", regex=True
+)
+df_icrisat["Type"] = df_icrisat["Type"].str.replace(
+    r"^conference_item$", "Conference Paper", regex=True
+)
+df_icrisat["Type"] = df_icrisat["Type"].str.replace(
+    r"^monograph$", "Monograph", regex=True
+)
+df_icrisat["Type"] = df_icrisat["Type"].str.replace(r"^thesis$", "Thesis", regex=True)
+
+# Add source column
+df_cgspace["Source"] = "CGSpace DSpace"
+df_melspace["Source"] = "MELSpace DSpace"
+df_worldfish["Source"] = "WorldFish DSpace"
+df_cifor["Source"] = "CIFOR DSpace"
+df_cimmyt["Source"] = "CIMMYT DSpace"
+df_icrisat["Source"] = "ICRISAT OAR"
+
+logger.info("Merging sources...\n")
+
+# Concatenate the data frames
+# See: https://stackoverflow.com/a/48052579
+df_final = pd.concat(
+    [
+        df_cgspace,
+        df_melspace,
+        df_worldfish,
+        df_cifor,
+        df_cimmyt,
+        df_icrisat,
+    ],
+    join="outer",
+)
+
+# Check how many rows we have total before removing any records
+total_number_records = df_final.shape[0]
+
+logger.info(f"Starting with {total_number_records} records...")
+
+# Normalize DOIs so we can deduplicate them.
+df_final["DOI"] = df_final["DOI"].apply(util.normalize_doi)
+
+logger.info(f"> Writing {total_number_records} records to /tmp/all.csv\n")
+df_final.to_csv("/tmp/all.csv", index=False)
+
+# Determine the publication date by getting the earlier of the issue date and
+# the online date. The `axis=1` means we want to apply this function on each
+# row instead of each column, so we can compare the item's dates.
+df_final["Publication date"] = df_final.apply(util.get_publication_date, axis=1)
+
+# Truncate dates to YYYY and save to new Year column
+df_final["Year"] = df_final["Publication date"].str.slice(start=0, stop=4)
+
+logger.info("Removing duplicates...")
+
+# Remove duplicates using the DOI as the unique identifier (skipping blanks)
+df_final = df_final[(~df_final["DOI"].duplicated()) | df_final["DOI"].isna()]
+
+# Update count of removed records
+removed = total_number_records - df_final.shape[0]
+logger.info(f"> Removed {removed} duplicate DOIs")
+
+# Check how many rows we have total before deduplicating titles
+total_number_records = df_final.shape[0]
+
+# Remove duplicates using the title as the unique identifier. This is just in
+# case there are duplicate titles, as sometimes the same DOI can have a typo
+# or differ in case, etc.
+df_final = df_final.drop_duplicates(subset=["Title"], keep="first")
+
+removed = total_number_records - df_final.shape[0]
+logger.info(f"> Removed {removed} duplicate titles\n")
+
+###
+# Normalize subjects
+###
+
+# Replace "spectroscopy;" → "spectroscopy"
+df_final["Keywords"] = df_final["Keywords"].str.replace(r";\s?$", "", regex=True)
+
+# Lower all subjects
+df_final["Keywords"] = df_final["Keywords"].str.lower()
+
+# Deduplicate subjects since we've merged various keyword and subject fields
+df_final["Keywords"] = df_final["Keywords"].apply(util.deduplicate_subjects)
+
+# Normalize languages (mostly to fix CIMMYT data)
+df_final["Language"] = df_final["Language"].apply(util.deduplicate_subjects)
+df_final["Language"] = df_final["Language"].str.replace("English (United States)", "en")
+df_final["Language"] = df_final["Language"].str.replace(r"^English$", "en", regex=True)
+df_final["Language"] = df_final["Language"].str.replace("English", "en")
+df_final["Language"] = df_final["Language"].str.replace("Spanish", "es")
+df_final["Language"] = df_final["Language"].str.replace("Russian", "ru")
+df_final["Language"] = df_final["Language"].str.replace("zho", "zh")
+
+logger.info(f"Processing remaining {df_final.shape[0]} records...")
+
+logger.info("> Looking up licenses on Crossref...")
+# Get licenses from Crossref because it's more reliable and standardized
+df_final["Crossref"] = df_final["DOI"].apply(util.get_license)
+# Fill in missing licenses from repository metadata
+df_final["Usage rights"] = df_final["Crossref"].combine_first(df_final["Usage rights"])
+df_final = df_final.drop("Crossref", axis="columns")
+# Minor alignments for CIFOR licenses
+df_final["Usage rights"] = df_final["Usage rights"].str.replace(
+    r"^.+\/by\/4\.0.*$", "CC-BY-4.0", regex=True
+)
+df_final["Usage rights"] = df_final["Usage rights"].str.replace(
+    r"^.+\/by-nc-nd\/4\.0.*$", "CC-BY-NC-ND-4.0", regex=True
+)
+# Minor alignment for WorldFish licenses
+df_final["Usage rights"] = df_final["Usage rights"].str.replace(
+    "CC BY 4.0", "CC-BY-4.0"
+)
+
+logger.info("> Looking up access rights on Unpaywall...")
+# Get access rights from Unpaywall because it's more reliable and standardized
+df_final["Unpaywall"] = df_final["DOI"].apply(util.get_access_rights)
+# Fill in missing access rights from repository metadata
+df_final["Access rights"] = df_final["Unpaywall"].combine_first(
+    df_final["Access rights"]
+)
+df_final = df_final.drop("Unpaywall", axis="columns")
+# Minor alignment for CIFOR and MELSpace access rights
+df_final["Access rights"] = df_final["Access rights"].str.replace(
+    "Closed access", "Limited Access"
+)
+df_final["Access rights"] = df_final["Access rights"].str.replace(
+    "Gold open access", "Gold Open Access"
+)
+df_final["Access rights"] = df_final["Access rights"].str.replace(
+    "Open access", "Open Access"
+)
+
+# Write all DOIs to text for debugging
+df_final["DOI"].to_csv("/tmp/dois.txt", header=False, index=False)
+
+# Retrieve missing abstracts from OpenAlex
+logger.info("> Retrieving missing abstracts from OpenAlex...")
+df_final["Abstract"] = df_final.apply(util.retrieve_abstract_openalex, axis=1)
+
+# Retrieve missing publishers from Crossref
+logger.info("> Retrieving missing publishers from Crossref...")
+df_final["Publisher"] = df_final.apply(util.retrieve_publisher_crossref, axis=1)
+
+# Normalize some variants of big publishers, by count in our dataset, based on
+# some of the cases I noticed.
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^(Elsevier|ELSEVIER).+", "Elsevier", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^(Springer|SPRINGER).+", "Springer", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^.*Wiley.+", "Wiley", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^MDPI.+", "MDPI", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^Frontiers.+", "Frontiers", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^Public Library of Science.+", "Public Library of Science", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^PLOS.*", "Public Library of Science", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^Cambridge University Press.+", "Cambridge University Press", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^Taylor (and|&) Francis.*", "Taylor & Francis", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^Oxford University Press.+", "Oxford University Press", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^Emerald.+", "Emerald", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^The Royal Society", "Royal Society", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^CABI.*", "CAB International", regex=True
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^Crop Science Society of America (CSSA)",
+    "Crop Science Society of America",
+    regex=True,
+)
+df_final["Publisher"] = df_final["Publisher"].str.replace(
+    r"^CSIRO.*",
+    "Commonwealth Scientific and Industrial Research Organisation",
+    regex=True,
+)
+
+# Retrieve missing affiliations from OpenAlex
+logger.info("> Retrieving missing affiliations from OpenAlex...")
+df_final["Author affiliations"] = df_final.apply(
+    util.retrieve_affiliations_openalex, axis=1
+)
+
+# Normalize CGIAR centers from the mess of affiliations
+logger.info("> Normalizing CGIAR affiliations...")
+df_final["Author affiliations"] = df_final["Author affiliations"].apply(
+    util.normalize_cgiar_affiliations
+)
+df_final["Author affiliations"] = df_final["Author affiliations"].apply(
+    util.deduplicate_subjects
+)
+# Normalize CGIAR centers in authors, funders, and publishers too
+df_final["Authors"] = df_final["Authors"].apply(util.normalize_cgiar_affiliations)
+df_final["Funders"] = df_final["Funders"].apply(util.normalize_cgiar_affiliations)
+df_final["Publisher"] = df_final["Publisher"].apply(util.normalize_cgiar_affiliations)
+
+# Filter abstracts to err on the side of caution regarding distribution of copy-
+# righted material.
+logger.info("> Filtering copyrighted abstracts...")
+df_final["Abstract"] = df_final.apply(util.filter_abstracts, axis=1)
+
+# Normalize and de-duplicate countries
+logger.info("> Normalizing countries...")
+df_final["Countries"] = df_final["Countries"].apply(util.normalize_countries)
+df_final["Countries"] = df_final["Countries"].apply(util.deduplicate_subjects)
+
+logger.info("> Adding regions...")
+df_final["Regions"] = df_final["Countries"].apply(util.add_regions)
+df_final["Regions"] = df_final["Regions"].apply(util.deduplicate_subjects)
+
+logger.info("> Adding continents...\n")
+df_final["Continents"] = df_final["Countries"].apply(util.add_continents)
+df_final["Continents"] = df_final["Continents"].apply(util.deduplicate_subjects)
+
+# Keep only the columns we want
+df_final = df_final.filter(
+    items=[
+        "Title",
+        "Authors",
+        "Author affiliations",
+        "Abstract",
+        "Funders",
+        "DOI",
+        "Year",
+        "Journal",
+        "ISSN",
+        "Volume",
+        "Issue",
+        "Pages",
+        "Publisher",
+        "Keywords",
+        "Continents",
+        "Regions",
+        "Countries",
+        "Language",
+        "Access rights",
+        "Usage rights",
+        "Type",
+        "Repository link",
+        "Source",
+    ]
+)
+
+logger.info("Preparing dataset...")
+
+# Write to a CSV without an index column
+logger.info(f"Writing {df_final.shape[0]} records to /tmp/output.csv")
+df_final.to_csv("/tmp/output.csv", index=False)
