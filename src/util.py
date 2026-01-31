@@ -134,6 +134,10 @@ def filter_abstracts(row: pd.Series) -> str:
     if pd.isna(row["Abstract"]):
         return pd.NA
 
+    # If there's no doi we can return immediately
+    if pd.notna(row["DOI"]) and row["DOI"].startswith("https://doi.org/10."):
+        return row["Abstract"]
+
     # If the work is Creative Commons we can return immediately
     if pd.notna(row["Usage rights"]) and "CC-" in row["Usage rights"]:
         return row["Abstract"]
