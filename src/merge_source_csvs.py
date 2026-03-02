@@ -63,6 +63,18 @@ df_cgspace["Type"] = df_cgspace["Type"].str.replace(
     r"^Other \([Tt]hesis\)$", "Thesis", regex=True
 )
 
+# Rename some multi-value types on CGSpace to use the primary type:
+#   - https://hdl.handle.net/10568/115237
+#   - https://hdl.handle.net/10568/115546
+# Note: these have been fixed on the repository but adding overrides here so we
+# don't have to re-harvest our dataset.
+df_cgspace["Type"] = df_cgspace["Type"].str.replace(
+    "Conference Paper; Poster", "Conference Paper"
+)
+df_cgspace["Type"] = df_cgspace["Type"].str.replace(
+    "Poster; Conference Paper", "Conference Paper"
+)
+
 df_melspace = pd.read_csv(
     "data/melspace.csv",
     dtype={
