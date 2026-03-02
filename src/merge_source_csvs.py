@@ -343,9 +343,6 @@ df_icrisat["Type"] = df_icrisat["Type"].str.replace(
 df_icrisat["Type"] = df_icrisat["Type"].str.replace(
     r"^conference_item$", "Conference Paper", regex=True
 )
-df_icrisat["Type"] = df_icrisat["Type"].str.replace(
-    r"^monograph$", "Monograph", regex=True
-)
 df_icrisat["Type"] = df_icrisat["Type"].str.replace(r"^thesis$", "Thesis", regex=True)
 
 # Add source column

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# icrisat_json_to_csv.py v0.0.3
+# icrisat_json_to_csv.py v0.0.4
 #
 # Copyright Alan Orth.
 #
@@ -147,6 +147,24 @@ def export_row(row):
 
     try:
         item_type = row["type"]
+
+        # Override EPrints catch-all "Monograph" type using the subtype.
+        if item_type == "monograph":
+            match row["monograph_type"]:
+                case "discussion_paper":
+                    item_type = "Working Paper"
+                case "manual":
+                    item_type = "Manual"
+                case "project_report":
+                    item_type = "Report"
+                case "research_report":
+                    item_type = "Report"
+                case "technical_report":
+                    item_type = "Report"
+                case "working_paper":
+                    item_type = "Working Paper"
+                case _:
+                    item_type = "Other"
     except KeyError:
         item_type = ""
 

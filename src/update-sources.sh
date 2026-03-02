@@ -117,7 +117,7 @@ curl -s 'https://oar.icrisat.org/cgi/search/archive/simple/export_icrisat_JSON.j
 
 # Filter by date and publication type since we only used a simple search above
 csvgrep -c "Publication date" -r '^(201[2-9]|202[0-4])' data/icrisat.csv \
-    | csvgrep -c Type -r '(article|book|book_section|conference_item|monograph|thesis)' \
+    | csvgrep -c Type -r '(article|book|book_section|conference_item|thesis|Working Paper|Report)' \
     | tee data/icrisat-filtered.csv \
     | csvstat --count
 
