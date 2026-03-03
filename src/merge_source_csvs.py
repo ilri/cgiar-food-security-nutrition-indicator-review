@@ -396,6 +396,10 @@ logger.info(f"Starting with {total_number_records} records...")
 
 # Normalize DOIs so we can deduplicate them.
 df_final["DOI"] = df_final["DOI"].apply(util.normalize_doi)
+# I don't love this, but we need to replace all text values that are not DOIs
+# after attempting to normalize them above because in this dataset a DOI should
+# be a DOI, not just a URL.
+df_final.loc[~df_final["DOI"].str.contains("https://doi.org/10."), 'DOI'] = pd.NA
 
 logger.info(f"> Writing {total_number_records} records to /tmp/all.csv\n")
 df_final.to_csv("/tmp/all.csv", index=False)
