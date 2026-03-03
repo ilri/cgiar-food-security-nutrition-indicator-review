@@ -1,4 +1,4 @@
-# util.py v0.0.7
+# util.py v0.0.8
 #
 # Copyright Alan Orth.
 #
@@ -582,14 +582,20 @@ def normalize_cgiar_affiliations(affiliations: str) -> str:
         )
         affiliation = re.sub(r"^AfricaRice.*", "Africa Rice Center", affiliation)
 
+        # 2026-03-03: Preferred name for the Alliance is to spell both out, as
+        # there is no legal "Alliance" entity.
+        # See: https://regex101.com/r/DO1sb1/3
         affiliation = re.sub(
-            r"^Alliance of Bioversity International and.*",
-            "Alliance of Bioversity International and CIAT",
+            r"^(Alianza|Alliance) (CIAT-|for|of)?\s*Bio(di)?versity\s?(International)?( and)?.*",
+            "Bioversity International and International Center for Tropical Agriculture",
             affiliation,
         )
-
+        # Others, similar to above, but careful to not replace previous pattern.
+        # See: https://regex101.com/r/qOkswC/2
         affiliation = re.sub(
-            r"^Bioversity International.*", "Bioversity International", affiliation
+            r"^Bioversity International (?!and International Center for Tropical Agriculture$).*",
+            "Bioversity International and International Center for Tropical Agriculture",
+            affiliation,
         )
 
         affiliation = re.sub(
