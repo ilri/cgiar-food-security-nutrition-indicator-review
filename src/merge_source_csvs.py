@@ -466,6 +466,9 @@ df_final["Journal"] = df_final["Journal"].str.replace("Outlook On Agriculture", 
 df_final["Journal"] = df_final["Journal"].str.replace("Sage Open", "SAGE Open")
 df_final["Journal"] = df_final["Journal"].str.replace("Acta agriculturae Slovenica", "Acta Agriculturae Slovenica")
 
+# Normalize any Unicode dashes other than "-" in the ISSN
+df_final["ISSN"] = df_final["ISSN"].str.replace(r"(–|—)", "-", regex=True)
+
 logger.info(f"Processing remaining {df_final.shape[0]} records...")
 
 logger.info("> Looking up licenses on Crossref...")
