@@ -195,6 +195,10 @@ df_worldfish["Type"] = df_worldfish["Type"].str.replace(
     r"^Other \([Tt]hesis\)$", "Thesis", regex=True
 )
 
+# Clean up WorldFish's combined journal format.
+# See: https://regex101.com/r/BleYKS/1
+df_worldfish["Journal"] = df_worldfish["Journal"].str.replace(r";.*$", "", regex=True)
+
 df_cifor = pd.read_csv(
     "data/cifor.csv",
     dtype={
@@ -445,6 +449,22 @@ df_final["Language"] = df_final["Language"].str.replace("English", "en")
 df_final["Language"] = df_final["Language"].str.replace("Spanish", "es")
 df_final["Language"] = df_final["Language"].str.replace("Russian", "ru")
 df_final["Language"] = df_final["Language"].str.replace("zho", "zh")
+
+# Strip some acronymns at the end of journal articles to help normalize them
+df_final["Journal"] = df_final["Journal"].str.replace(r"\s*\(\w+\)$", "", regex=True)
+# Normalize some journals... a bit manual ugh.
+df_final["Journal"] = df_final["Journal"].str.replace("Journal Of", "Journal of")
+df_final["Journal"] = df_final["Journal"].str.replace(r"^(PLoS One|PLOS ONE)$", "PLoS ONE", regex=True)
+df_final["Journal"] = df_final["Journal"].str.replace("Pacific conservation Biology", "Pacific Conservation Biology")
+df_final["Journal"] = df_final["Journal"].str.replace("African Journal of Food Agriculture, Nutrition and Development", "African Journal of Food, Agriculture, Nutrition and Development")
+df_final["Journal"] = df_final["Journal"].str.replace("Environmental research letters", "Environmental Research Letters")
+df_final["Journal"] = df_final["Journal"].str.replace("Agricultural systems", "Agricultural Systems")
+df_final["Journal"] = df_final["Journal"].str.replace("Soil systems", "Soil Systems")
+df_final["Journal"] = df_final["Journal"].str.replace("in silico Plants", "In Silico Plants")
+df_final["Journal"] = df_final["Journal"].str.replace("WATER", "Water")
+df_final["Journal"] = df_final["Journal"].str.replace("Outlook On Agriculture", "Outlook on Agriculture")
+df_final["Journal"] = df_final["Journal"].str.replace("Sage Open", "SAGE Open")
+df_final["Journal"] = df_final["Journal"].str.replace("Acta agriculturae Slovenica", "Acta Agriculturae Slovenica")
 
 logger.info(f"Processing remaining {df_final.shape[0]} records...")
 
