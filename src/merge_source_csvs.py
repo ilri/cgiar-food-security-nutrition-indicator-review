@@ -484,6 +484,13 @@ df_final["Access rights"] = df_final["Access rights"].str.replace(
 df_final["Access rights"] = df_final["Access rights"].str.replace(
     "Open access", "Open Access"
 )
+# Minor alignment of MEL access rights
+df_final["Access rights"] = df_final["Access rights"].str.replace(
+    "Limited access", "Limited Access"
+)
+df_final["Access rights"] = df_final["Access rights"].str.replace(
+    "Timeless limited access", "Limited Access"
+)
 
 # Write all DOIs to text for debugging
 df_final["DOI"].to_csv("/tmp/dois.txt", header=False, index=False)
