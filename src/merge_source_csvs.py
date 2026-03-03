@@ -62,6 +62,10 @@ df_cgspace = df_cgspace.rename(
 df_cgspace["Type"] = df_cgspace["Type"].str.replace(
     r"^Other \([Tt]hesis\)$", "Thesis", regex=True
 )
+# Normalize some non-CG Core types
+df_cgspace["Type"] = df_cgspace["Type"].str.replace(
+    "Conference Paper Abstract", "Abstract"
+)
 
 # Rename some multi-value types on CGSpace to use the primary type:
 #   - https://hdl.handle.net/10568/115237
