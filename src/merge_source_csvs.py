@@ -424,10 +424,15 @@ logger.info(f"> Removed {removed} duplicate DOIs")
 # Check how many rows we have total before deduplicating titles
 total_number_records = df_final.shape[0]
 
-# Remove duplicates using the title as the unique identifier. This is just in
-# case there are duplicate titles, as sometimes the same DOI can have a typo
-# or differ in case, etc.
-df_final = df_final.drop_duplicates(subset=["Title"], keep="first")
+# Remove duplicates using the title and type as a key. DOIs are a better unique
+# identifier, but sometimes there are typos or case differences. Also, by using
+# both the title and the item type, we handle the case of false positives where
+# the same title is used by a journal article and a working paper, etc. For now
+# this seems to be enough, but certain datasets may have null types or titles
+# that will need some special handling.
+df_final["Title Normalized"] = df_final["Title"].str.cat(df_final["Type"]).str.strip().str.lower()
+df_final = df_final.drop_duplicates(subset=["Title Normalized"], keep="first")
+df_final = df_final.drop("Title Normalized", axis="columns")
 
 removed = total_number_records - df_final.shape[0]
 logger.info(f"> Removed {removed} duplicate titles\n")
