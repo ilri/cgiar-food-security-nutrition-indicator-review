@@ -437,6 +437,8 @@ df_final = df_final.drop("Title Normalized", axis="columns")
 removed = total_number_records - df_final.shape[0]
 logger.info(f"> Removed {removed} duplicate titles\n")
 
+logger.info(f"Processing remaining {df_final.shape[0]} records...")
+
 ###
 # Normalize subjects
 ###
@@ -501,8 +503,6 @@ df_final["Journal"] = df_final["Journal"].str.replace("F1000 Research","F1000Res
 
 # Normalize any Unicode dashes other than "-" in the ISSN
 df_final["ISSN"] = df_final["ISSN"].str.replace(r"(–|—)", "-", regex=True)
-
-logger.info(f"Processing remaining {df_final.shape[0]} records...")
 
 logger.info("> Looking up licenses on Crossref...")
 # Get licenses from Crossref because it's more reliable and standardized
