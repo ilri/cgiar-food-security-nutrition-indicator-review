@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# icrisat_json_to_csv.py v0.0.4
+# icrisat_json_to_csv.py v0.0.5
 #
 # Copyright Alan Orth.
 #
@@ -145,6 +145,12 @@ def export_row(row):
     except KeyError:
         countries = ""
 
+    # In EPrints the language is apparently related to the document
+    try:
+        language = row["documents"][0]["language"]
+    except KeyError:
+        language = ""
+
     try:
         item_type = row["type"]
 
@@ -197,6 +203,7 @@ def export_row(row):
             "Funders": "; ".join(funders),
             "Pages": extent,
             "Countries": "; ".join(countries),
+            "Language": language,
             "Type": item_type,
         }
     )
@@ -230,6 +237,7 @@ fieldnames = [
     "Funders",
     "Pages",
     "Countries",
+    "Language",
     "Type",
 ]
 writer = csv.DictWriter(output_file_handle, fieldnames=fieldnames)
