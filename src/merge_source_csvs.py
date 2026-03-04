@@ -439,6 +439,14 @@ logger.info(f"> Removed {removed} duplicate titles\n")
 
 logger.info(f"Processing remaining {df_final.shape[0]} records...")
 
+# Remove rows with titles containing "Annual Report". For this dataset there are
+# no false positives, but for others we should be more careful (matching along
+# with type for example).
+total_number_records = df_final.shape[0]
+df_final = df_final[~df_final["Title"].str.contains("Annual Report", case=False)]
+removed = total_number_records - df_final.shape[0]
+logger.info(f"> Removed {removed} annual reports")
+
 ###
 # Normalize subjects
 ###
