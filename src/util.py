@@ -547,6 +547,9 @@ def clean_string(string):
     separate passes and then trim the double space if need be.
     """
 
+    if pd.isna(string):
+        return pd.NA
+
     string = string.replace("\n", " ")
     string = string.replace("\r", " ")
     string = string.replace("  ", " ")
