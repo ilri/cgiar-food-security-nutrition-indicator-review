@@ -565,6 +565,9 @@ def normalize_cgiar_affiliations(affiliations: str) -> str:
     affiliations_normalized = list()
 
     for affiliation in affiliations.split("; "):
+        # Naive cleaning of unwanted whitespace
+        affiliation = clean_string(affiliation)
+
         # Strip some nonsense at the beginning and end
         affiliation = affiliation.strip(";.[§¶*†")
 
