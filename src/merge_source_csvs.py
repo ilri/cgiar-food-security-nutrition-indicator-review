@@ -447,6 +447,9 @@ df_final = df_final[~df_final["Title"].str.contains("Annual Report", case=False)
 removed = total_number_records - df_final.shape[0]
 logger.info(f"> Removed {removed} annual reports")
 
+# 2026-03-04: we agreed to normalize all report types to "Report".
+df_final["Type"] = df_final["Type"].str.replace(r"^.+ Report$", "Report", regex=True)
+
 ###
 # Normalize subjects
 ###
