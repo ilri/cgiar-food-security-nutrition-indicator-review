@@ -480,7 +480,7 @@ df_final["Journal"] = df_final["Journal"].str.replace(r"\s*\(\w+\)$", "", regex=
 df_final["Journal"] = df_final["Journal"].str.replace(r",$", "", regex=True)
 # Normalize some journals... a bit manual ugh.
 df_final["Journal"] = df_final["Journal"].str.replace("Journal Of", "Journal of")
-df_final["Journal"] = df_final["Journal"].str.replace(r"^(PLoS One|PLOS ONE)$", "PLoS ONE", regex=True)
+df_final["Journal"] = df_final["Journal"].str.replace(r"^(PLoS One|PLoS ONE)$", "PLOS One", regex=True)
 df_final["Journal"] = df_final["Journal"].str.replace("Pacific conservation Biology", "Pacific Conservation Biology")
 df_final["Journal"] = df_final["Journal"].str.replace("African Journal of Food Agriculture, Nutrition and Development", "African Journal of Food, Agriculture, Nutrition and Development")
 df_final["Journal"] = df_final["Journal"].str.replace("Environmental research letters", "Environmental Research Letters")
