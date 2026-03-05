@@ -399,7 +399,7 @@ df_final["DOI"] = df_final["DOI"].apply(util.normalize_doi)
 # I don't love this, but we need to replace all text values that are not DOIs
 # after attempting to normalize them above because in this dataset a DOI should
 # be a DOI, not just a URL.
-df_final.loc[~df_final["DOI"].str.contains("https://doi.org/10."), 'DOI'] = pd.NA
+df_final.loc[~df_final["DOI"].str.contains("https://doi.org/10."), "DOI"] = pd.NA
 
 logger.info(f"> Writing {total_number_records} records to /tmp/all.csv\n")
 df_final.to_csv("/tmp/all.csv", index=False)
@@ -430,7 +430,9 @@ total_number_records = df_final.shape[0]
 # the same title is used by a journal article and a working paper, etc. For now
 # this seems to be enough, but certain datasets may have null types or titles
 # that will need some special handling.
-df_final["Title Normalized"] = df_final["Title"].str.cat(df_final["Type"]).str.strip().str.lower()
+df_final["Title Normalized"] = (
+    df_final["Title"].str.cat(df_final["Type"]).str.strip().str.lower()
+)
 df_final = df_final.drop_duplicates(subset=["Title Normalized"], keep="first")
 df_final = df_final.drop("Title Normalized", axis="columns")
 
@@ -492,37 +494,91 @@ df_final["Journal"] = df_final["Journal"].str.replace(r"\s*\(\w+\)$", "", regex=
 df_final["Journal"] = df_final["Journal"].str.replace(r",$", "", regex=True)
 # Normalize some journals... a bit manual ugh.
 df_final["Journal"] = df_final["Journal"].str.replace("Journal Of", "Journal of")
-df_final["Journal"] = df_final["Journal"].str.replace(r"^(PLoS One|PLoS ONE)$", "PLOS One", regex=True)
-df_final["Journal"] = df_final["Journal"].str.replace("Pacific conservation Biology", "Pacific Conservation Biology")
-df_final["Journal"] = df_final["Journal"].str.replace("African Journal of Food Agriculture, Nutrition and Development", "African Journal of Food, Agriculture, Nutrition and Development")
-df_final["Journal"] = df_final["Journal"].str.replace("Environmental research letters", "Environmental Research Letters")
-df_final["Journal"] = df_final["Journal"].str.replace("Agricultural systems", "Agricultural Systems")
+df_final["Journal"] = df_final["Journal"].str.replace(
+    r"^(PLoS One|PLoS ONE)$", "PLOS One", regex=True
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Pacific conservation Biology", "Pacific Conservation Biology"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "African Journal of Food Agriculture, Nutrition and Development",
+    "African Journal of Food, Agriculture, Nutrition and Development",
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Environmental research letters", "Environmental Research Letters"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Agricultural systems", "Agricultural Systems"
+)
 df_final["Journal"] = df_final["Journal"].str.replace("Soil systems", "Soil Systems")
-df_final["Journal"] = df_final["Journal"].str.replace("in silico Plants", "In Silico Plants")
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "in silico Plants", "In Silico Plants"
+)
 df_final["Journal"] = df_final["Journal"].str.replace("WATER", "Water")
-df_final["Journal"] = df_final["Journal"].str.replace("Outlook On Agriculture", "Outlook on Agriculture")
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Outlook On Agriculture", "Outlook on Agriculture"
+)
 df_final["Journal"] = df_final["Journal"].str.replace("Sage Open", "SAGE Open")
-df_final["Journal"] = df_final["Journal"].str.replace("Acta agriculturae Slovenica", "Acta Agriculturae Slovenica")
-df_final["Journal"] = df_final["Journal"].str.replace("People Plants Planet","Plants, People, Planet")
-df_final["Journal"] = df_final["Journal"].str.replace("Plants People Planet","Plants, People, Planet")
-df_final["Journal"] = df_final["Journal"].str.replace("Revista Latinoamericana De La Papa","Revista Latinoamericana de la Papa")
-df_final["Journal"] = df_final["Journal"].str.replace("Trees Forests and People","Trees, Forests and People")
-df_final["Journal"] = df_final["Journal"].str.replace("Legume Research- An International Journal","Legume Research - An International Journal")
-df_final["Journal"] = df_final["Journal"].str.replace("PLOS Neglected Tropical Diseases","PLoS Neglected Tropical Diseases")
-df_final["Journal"] = df_final["Journal"].str.replace("SOIL","Soil")
-df_final["Journal"] = df_final["Journal"].str.replace("AMBIO","Ambio")
-df_final["Journal"] = df_final["Journal"].str.replace("Science of the Total Environment","Science of The Total Environment")
-df_final["Journal"] = df_final["Journal"].str.replace("Acta Agriculturae Scandinavica, Section B - Soil & Plant Science","Acta Agriculturae Scandinavica, Section B — Soil & Plant Science")
-df_final["Journal"] = df_final["Journal"].str.replace("Genetics Selection Evolution","Genetics, Selection, Evolution")
-df_final["Journal"] = df_final["Journal"].str.replace("JOURNAL OF ANIMAL SCIENCE","Journal of Animal Science")
-df_final["Journal"] = df_final["Journal"].str.replace("ELECTRONIC JOURNAL OF PLANT BREEDING","Electronic Journal of Plant Breeding")
-df_final["Journal"] = df_final["Journal"].str.replace("Journal of hydrology: regional studies","Journal of Hydrology: Regional Studies")
-df_final["Journal"] = df_final["Journal"].str.replace("Tropical Grasslands-Forrajes Tropicales","Tropical Grasslands - Forrajes Tropicales")
-df_final["Journal"] = df_final["Journal"].str.replace("World’s Veterinary Journal","World's Veterinary Journal")
-df_final["Journal"] = df_final["Journal"].str.replace("G3: Genes | Genomes | Genetics (G3)","G3: Genes, Genomes, Genetics")
-df_final["Journal"] = df_final["Journal"].str.replace("LWT-Food Science and Technology","LWT - Food Science and Technology")
-df_final["Journal"] = df_final["Journal"].str.replace("CyTA-Journal of Food","CyTA - Journal of Food")
-df_final["Journal"] = df_final["Journal"].str.replace("F1000 Research","F1000Research")
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Acta agriculturae Slovenica", "Acta Agriculturae Slovenica"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "People Plants Planet", "Plants, People, Planet"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Plants People Planet", "Plants, People, Planet"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Revista Latinoamericana De La Papa", "Revista Latinoamericana de la Papa"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Trees Forests and People", "Trees, Forests and People"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Legume Research- An International Journal",
+    "Legume Research - An International Journal",
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "PLOS Neglected Tropical Diseases", "PLoS Neglected Tropical Diseases"
+)
+df_final["Journal"] = df_final["Journal"].str.replace("SOIL", "Soil")
+df_final["Journal"] = df_final["Journal"].str.replace("AMBIO", "Ambio")
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Science of the Total Environment", "Science of The Total Environment"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Acta Agriculturae Scandinavica, Section B - Soil & Plant Science",
+    "Acta Agriculturae Scandinavica, Section B — Soil & Plant Science",
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Genetics Selection Evolution", "Genetics, Selection, Evolution"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "JOURNAL OF ANIMAL SCIENCE", "Journal of Animal Science"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "ELECTRONIC JOURNAL OF PLANT BREEDING", "Electronic Journal of Plant Breeding"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Journal of hydrology: regional studies", "Journal of Hydrology: Regional Studies"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "Tropical Grasslands-Forrajes Tropicales",
+    "Tropical Grasslands - Forrajes Tropicales",
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "World’s Veterinary Journal", "World's Veterinary Journal"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "G3: Genes | Genomes | Genetics (G3)", "G3: Genes, Genomes, Genetics"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "LWT-Food Science and Technology", "LWT - Food Science and Technology"
+)
+df_final["Journal"] = df_final["Journal"].str.replace(
+    "CyTA-Journal of Food", "CyTA - Journal of Food"
+)
+df_final["Journal"] = df_final["Journal"].str.replace("F1000 Research", "F1000Research")
 
 # Normalize any Unicode dashes other than "-" in the ISSN
 df_final["ISSN"] = df_final["ISSN"].str.replace(r"(–|—)", "-", regex=True)
