@@ -435,7 +435,19 @@ df_final = df_final.drop_duplicates(subset=["Title Normalized"], keep="first")
 df_final = df_final.drop("Title Normalized", axis="columns")
 
 removed = total_number_records - df_final.shape[0]
-logger.info(f"> Removed {removed} duplicate titles\n")
+logger.info(f"> Removed {removed} duplicate titles")
+
+# Update total
+total_number_records = df_final.shape[0]
+
+# Filter DOIs and other URLs by our `data/uris-to-remove.csv` list.
+df_uris_to_remove = pd.read_csv("data/uris-to-remove.csv")
+df_final = df_final[~df_final["DOI"].isin(df_uris_to_remove["uri"])]
+df_final = df_final[~df_final["Repository link"].isin(df_uris_to_remove["uri"])]
+removed = total_number_records - df_final.shape[0]
+logger.info(
+    f"> Removed {removed} other URIs (out of {df_uris_to_remove.shape[0]} considered)\n"
+)
 
 logger.info(f"Processing remaining {df_final.shape[0]} records...")
 
