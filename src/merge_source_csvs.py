@@ -199,6 +199,11 @@ df_worldfish["Type"] = df_worldfish["Type"].str.replace(
 # See: https://regex101.com/r/BleYKS/1
 df_worldfish["Journal"] = df_worldfish["Journal"].str.replace(r";.*$", "", regex=True)
 
+# Manual replacement of author name to fix encoding issue
+df_worldfish["Authors"] = df_worldfish["Authors"].str.replace(
+    "Evensen, Ã.", "Evensen, Ø."
+)
+
 df_cifor = pd.read_csv(
     "data/cifor.csv",
     dtype={
