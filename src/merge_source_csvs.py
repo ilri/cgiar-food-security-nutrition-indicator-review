@@ -344,6 +344,7 @@ df_cimmyt["Type"] = df_cimmyt["Type"].str.replace(
 df_icrisat = pd.read_csv(
     "data/icrisat-filtered.csv",
     dtype={
+        "Access rights": "category",
         "Publication date": "string[pyarrow]",
         "Type": "category",
     },
