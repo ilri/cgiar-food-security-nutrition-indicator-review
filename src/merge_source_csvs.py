@@ -727,6 +727,11 @@ logger.info("> Adding continents...\n")
 df_final["Continents"] = df_final["Countries"].apply(util.add_continents)
 df_final["Continents"] = df_final["Continents"].apply(util.deduplicate_subjects)
 
+# Use HTTPS for repository links
+df_final["Repository link"] = df_final["Repository link"].str.replace(
+    "http://", "https://"
+)
+
 # Keep only the columns we want
 df_final = df_final.filter(
     items=[
