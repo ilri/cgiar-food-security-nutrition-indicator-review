@@ -1,4 +1,4 @@
-# util.py v0.0.8
+# util.py v0.0.9
 #
 # Copyright Alan Orth.
 #
@@ -538,6 +538,41 @@ def retrieve_affiliations_openalex(row: pd.Series) -> str:
                 affiliations.append(affiliation)
 
     return "; ".join(affiliations)
+
+
+def retrieve_funders_openalex(row: pd.Series) -> str:
+    """
+    Attempt to retrieve missing funders from OpenAlex.
+    """
+    if pd.notna(row["Funders"]):
+        return row["Funders"]
+
+    # If there is no DOI we can return immediately
+    if pd.isna(row["DOI"]):
+        return pd.NA
+
+    try:
+        pyalex.config.email = os.environ["EMAIL"]
+    except KeyError:
+        pass
+
+    try:
+        w = pyalex.Works()[row["DOI"]]
+    except requests.exceptions.HTTPError:
+        return pd.NA
+
+    if not w["funders"]:
+        return pd.NA
+
+    funders = list()
+
+    for funder in w["funders"]:
+        funder_cleaned = clean_string(funder["display_name"])
+
+        if funder_cleaned not in funders:
+            funders.append(funder_cleaned)
+
+    return "; ".join(funders)
 
 
 def clean_string(string):

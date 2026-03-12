@@ -701,6 +701,10 @@ df_final["Author affiliations"] = df_final.apply(
     util.retrieve_affiliations_openalex, axis=1
 )
 
+# Retrieve missing funders from OpenAlex
+logger.info("> Retrieving missing funders from OpenAlex...")
+df_final["Funders"] = df_final.apply(util.retrieve_funders_openalex, axis=1)
+
 # Normalize CGIAR centers from the mess of affiliations
 logger.info("> Normalizing CGIAR affiliations...")
 df_final["Author affiliations"] = df_final["Author affiliations"].apply(
