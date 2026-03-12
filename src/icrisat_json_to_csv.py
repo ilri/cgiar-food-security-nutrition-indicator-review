@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# icrisat_json_to_csv.py v0.0.5
+# icrisat_json_to_csv.py v0.0.6
 #
 # Copyright Alan Orth.
 #
@@ -119,6 +119,20 @@ def export_row(row):
     except KeyError:
         issue = None
 
+    try:
+        # From a large sample it seems there are three possible values?
+        match row["full_text_status"]:
+            case "public":
+                access_rights = "Open Access"
+            case "restricted":
+                access_rights = "Limited Access"
+            case "none":
+                access_rights = "Limited Access"
+            case _:
+                access_rights = None
+    except KeyError:
+        access_rights = None
+
     # Extract uncontrolled keywords as subjects for now. In EPrints they are
     # apparently one long string, and I see a lot of "\r\n" and whitespace in
     # them, so we need to split and clean them.
@@ -204,6 +218,7 @@ def export_row(row):
             "Pages": extent,
             "Countries": "; ".join(countries),
             "Language": language,
+            "Access rights": access_rights,
             "Type": item_type,
         }
     )
@@ -238,6 +253,7 @@ fieldnames = [
     "Pages",
     "Countries",
     "Language",
+    "Access rights",
     "Type",
 ]
 writer = csv.DictWriter(output_file_handle, fieldnames=fieldnames)
