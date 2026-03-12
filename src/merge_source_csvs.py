@@ -347,6 +347,7 @@ df_icrisat = pd.read_csv(
         "Access rights": "category",
         "Publication date": "string[pyarrow]",
         "Type": "category",
+        "Usage rights": "category",
     },
     dtype_backend="pyarrow",
 )

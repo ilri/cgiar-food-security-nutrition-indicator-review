@@ -119,6 +119,29 @@ def export_row(row):
     except KeyError:
         issue = None
 
+    # From what I've seen, EPrints includes the license at the document level for
+    # items with PDFs. This doesn't check for multiple PDFs, and I've only tried
+    # to match the license types I saw in my sample.
+    try:
+        for document in row["documents"]:
+            if document["mime_type"] == "application/pdf":
+                match document["license"]:
+                    case "cc_by":
+                        license = "CC-BY"
+                    case "cc_attribution":
+                        license = "CC-BY"
+                    case "cc_by_nc":
+                        license = "CC-BY-NC"
+                    case "cc_by_sa":
+                        license = "CC-BY-SA"
+                    case "cc_by_nc_nd":
+                        license = "CC-BY-NC-ND"
+                    case _:
+                        logger.info(f"Unmatched license: {row['license']}")
+                        license = None
+    except KeyError:
+        license = None
+
     try:
         # From a large sample it seems there are three possible values?
         match row["full_text_status"]:
@@ -219,6 +242,7 @@ def export_row(row):
             "Countries": "; ".join(countries),
             "Language": language,
             "Access rights": access_rights,
+            "Usage rights": license,
             "Type": item_type,
         }
     )
@@ -254,6 +278,7 @@ fieldnames = [
     "Countries",
     "Language",
     "Access rights",
+    "Usage rights",
     "Type",
 ]
 writer = csv.DictWriter(output_file_handle, fieldnames=fieldnames)
