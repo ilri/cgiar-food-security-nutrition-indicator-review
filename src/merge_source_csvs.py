@@ -79,6 +79,9 @@ df_cgspace["Type"] = df_cgspace["Type"].str.replace(
     "Poster; Conference Paper", "Conference Paper"
 )
 
+# Drop "Other" license because it adds nothing of value.
+df_cgspace["Usage rights"] = df_cgspace["Usage rights"].replace("Other", pd.NA)
+
 df_melspace = pd.read_csv(
     "data/melspace.csv",
     dtype={
