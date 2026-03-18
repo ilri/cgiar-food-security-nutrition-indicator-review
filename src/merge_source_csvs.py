@@ -434,6 +434,9 @@ logger.info(f"> Removed {removed} duplicate DOIs")
 # Check how many rows we have total before deduplicating titles
 total_number_records = df_final.shape[0]
 
+# Collapse whitespace in preparation for title normalization and deduplication
+df_final["Title"] = df_final["Title"].str.strip().str.replace(r"\s{2,}", " ", regex=True)
+
 # Remove duplicates using the title and type as a key. DOIs are a better unique
 # identifier, but sometimes there are typos or case differences. Also, by using
 # both the title and the item type, we handle the case of false positives where
