@@ -595,6 +595,17 @@ df_final["Journal"] = df_final["Journal"].str.replace("F1000 Research", "F1000Re
 
 # Normalize any Unicode dashes other than "-" in the ISSN
 df_final["ISSN"] = df_final["ISSN"].str.replace(r"(–|—)", "-", regex=True)
+# Strip whitespace in ISSNs
+df_final["ISSN"] = df_final["ISSN"].str.replace(r"\s+-\s+", "-", regex=True)
+# Strip some unnecessary extra data in ISSNs
+df_final["ISSN"] = df_final["ISSN"].str.replace(" (Online)", "")
+# Make sure the string at least *starts* with something like an ISSN. To do this
+# more robustly we'd have to handle multi-value fields separated by "; " but oh
+# well.
+df_final.loc[
+    ~df_final["ISSN"].str.contains(r"^[0-9]{4}-[0-9]{3}[0-9X]", regex=True), "ISSN"
+] = ""
+
 
 logger.info("> Looking up licenses on Crossref...")
 # Get licenses from Crossref because it's more reliable and standardized
