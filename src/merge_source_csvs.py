@@ -716,6 +716,23 @@ df_final["Publisher"] = df_final["Publisher"].str.replace(
     regex=True,
 )
 
+# Minor normalization of extents where we have something like pages. Normalize to
+# the most common in our set: either "p. 1-12" or "12 p.".
+# pp. 1-12 → p. 1-12
+df_final["Pages"] = df_final["Pages"].str.replace(
+    r"^(pp\.|pages)\s+", "p. ", regex=True
+)
+# 32-38 → p. 32-38
+df_final["Pages"] = df_final["Pages"].str.replace(
+    r"^(\d+\s?)(-|–)(\s?\d+)$", r"p. \1-\3", regex=True
+)
+# 12p. → 12 p.
+df_final["Pages"] = df_final["Pages"].str.replace(r"^(\d+)p\.$", r"\1 p.", regex=True)
+# 8 pages → 8 pages
+df_final["Pages"] = df_final["Pages"].str.replace(r"\s+pages?$", " p.", regex=True)
+# Normalize any Unicode dashes other than "-"
+df_final["Pages"] = df_final["Pages"].str.replace(r"(–|—)", "-", regex=True)
+
 # Retrieve missing affiliations from OpenAlex
 logger.info("> Retrieving missing affiliations from OpenAlex...")
 df_final["Author affiliations"] = df_final.apply(
