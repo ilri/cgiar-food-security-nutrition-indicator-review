@@ -1,4 +1,4 @@
-# util.py v0.0.9
+# util.py v0.1.0
 #
 # Copyright Alan Orth.
 #
@@ -453,7 +453,7 @@ def retrieve_abstract_openalex(row: pd.Series) -> str:
         return pd.NA
 
     try:
-        pyalex.config.email = os.environ["EMAIL"]
+        pyalex.config.api_key = os.environ["OPENALEX_API_KEY"]
     except KeyError:
         pass
 
@@ -516,7 +516,7 @@ def retrieve_affiliations_openalex(row: pd.Series) -> str:
         return pd.NA
 
     try:
-        pyalex.config.email = os.environ["EMAIL"]
+        pyalex.config.api_key = os.environ["OPENALEX_API_KEY"]
     except KeyError:
         pass
 
@@ -552,7 +552,7 @@ def retrieve_funders_openalex(row: pd.Series) -> str:
         return pd.NA
 
     try:
-        pyalex.config.email = os.environ["EMAIL"]
+        pyalex.config.api_key = os.environ["OPENALEX_API_KEY"]
     except KeyError:
         pass
 
