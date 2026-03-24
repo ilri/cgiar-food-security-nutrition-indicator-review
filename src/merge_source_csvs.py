@@ -256,6 +256,7 @@ df_cifor = df_cifor.rename(
         "dc.language.iso": "Language",
         "dc.source.title": "Journal",
         "dc.identifier.issn": "ISSN",
+        "dc.source.volume": "Volume",
         "dc.publisher.name": "Publisher",
         "cg.coverage.country": "Countries",
         "dc.rights.uri": "Usage rights",
