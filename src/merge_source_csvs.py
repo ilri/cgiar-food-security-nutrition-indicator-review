@@ -734,6 +734,17 @@ df_final["Pages"] = df_final["Pages"].str.replace(r"\s+pages?$", " p.", regex=Tr
 # Normalize any Unicode dashes other than "-"
 df_final["Pages"] = df_final["Pages"].str.replace(r"(–|—)", "-", regex=True)
 
+# Minor normalization of volumes to strip issues and article numbers.
+# v. 213 → 213
+df_final["Volume"] = df_final["Volume"].str.replace(r"^v\.\s+", "", regex=True)
+# 12(9) → 12
+# 10 (4) → 10
+df_final["Volume"] = df_final["Volume"].str.replace(
+    r"^(\d+)\s*\(.+\).*", r"\1", regex=True
+)
+# 11:7394 → 11
+df_final["Volume"] = df_final["Volume"].str.replace(r"^(\d+):.*", r"\1", regex=True)
+
 # Retrieve missing affiliations from OpenAlex
 logger.info("> Retrieving missing affiliations from OpenAlex...")
 df_final["Author affiliations"] = df_final.apply(
