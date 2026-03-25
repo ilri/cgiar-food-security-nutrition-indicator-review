@@ -345,6 +345,12 @@ df_cimmyt["Type"] = df_cimmyt["Type"].str.replace(
     r"^Article$", "Journal Article", regex=True
 )
 
+# CIMMYT uses values like "8; art. 138" for some issues, which do not seem to be
+# accurate. I will drop them...
+df_cimmyt["Issue"] = df_cimmyt["Issue"].str.replace(r"^\d+;.+$", "", regex=True)
+# CIMMYT puts the article number here, for example "art. 11701" or "Art253"
+df_cimmyt["Issue"] = df_cimmyt["Issue"].str.replace(r"^[Aa]rt.*$", "", regex=True)
+
 df_icrisat = pd.read_csv(
     "data/icrisat-filtered.csv",
     dtype={
@@ -746,6 +752,12 @@ df_final["Volume"] = df_final["Volume"].str.replace(
 df_final["Volume"] = df_final["Volume"].str.replace(r"^(\d+):.*", r"\1", regex=True)
 # Drop placeholder values like "-" meaning an article is in press
 df_final["Volume"] = df_final["Volume"].str.replace(r"^-$", "", regex=True)
+
+# Minor normalization of issues to strip article numbers.
+# 1: 106 → 1
+df_final["Issue"] = df_final["Issue"].str.replace(r"^(\d+):.*", r"\1", regex=True)
+# Drop placeholder values like "-" meaning an article is in press
+df_final["Issue"] = df_final["Issue"].str.replace(r"^-$", "", regex=True)
 
 # Retrieve missing affiliations from OpenAlex
 logger.info("> Retrieving missing affiliations from OpenAlex...")
