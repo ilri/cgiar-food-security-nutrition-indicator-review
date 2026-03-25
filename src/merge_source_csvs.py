@@ -432,7 +432,7 @@ df_final["Year"] = df_final["Publication date"].str.slice(start=0, stop=4)
 logger.info("Removing duplicates...")
 
 # Remove duplicates using the DOI as the unique identifier (skipping blanks)
-df_final = df_final[(~df_final["DOI"].duplicated()) | df_final["DOI"].isna()]
+df_final = df_final[~df_final["DOI"].duplicated() | df_final["DOI"].isna()]
 
 # Update count of removed records
 removed = total_number_records - df_final.shape[0]
