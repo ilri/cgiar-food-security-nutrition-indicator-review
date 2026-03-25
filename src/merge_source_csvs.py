@@ -771,6 +771,14 @@ df_final["Author affiliations"] = df_final.apply(
 # Retrieve missing funders from OpenAlex
 logger.info("> Retrieving missing funders from OpenAlex...")
 df_final["Funders"] = df_final.apply(util.retrieve_funders_openalex, axis=1)
+# Replace OpenAlex's strange use of legacy CGIAR name with CGIAR Trust Fund. For
+# the time period in our dataset this is much more correct anyway.
+# See: https://openalex.org/funders/F4320329182
+df_final["Funders"] = df_final["Funders"].str.replace(
+    r"Consortium of International Agricultural Research Centers",
+    "CGIAR Trust Fund",
+    regex=True,
+)
 
 # Normalize CGIAR centers from the mess of affiliations
 logger.info("> Normalizing CGIAR affiliations...")
