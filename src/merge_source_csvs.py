@@ -413,6 +413,9 @@ logger.info(f"Starting with {total_number_records} records...")
 
 # Normalize DOIs so we can deduplicate them.
 df_final["DOI"] = df_final["DOI"].apply(util.normalize_doi)
+# Manually strip ";" from the end of DOIs since they are valid characters in DOIs
+# but in this case will have been a result of splitting on multiple DOIs above.
+df_final["DOI"] = df_final["DOI"].str.replace(r";$", "", regex=True)
 # I don't love this, but we need to replace all text values that are not DOIs
 # after attempting to normalize them above because in this dataset a DOI should
 # be a DOI, not just a URL.
