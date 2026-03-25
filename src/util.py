@@ -1,4 +1,4 @@
-# util.py v0.1.0
+# util.py v0.1.1
 #
 # Copyright Alan Orth.
 #
@@ -39,15 +39,16 @@ cc = coco.CountryConverter()
 
 def normalize_doi(doi):
     """
-    Try to normalize a DOI based on some cases I noticed. Return a clean
-    DOI in https://doi.org/10. format, lowercased, and stripped.
+    Try to normalize a DOI based on some cases I noticed. Return a clean DOI
+    in https://doi.org/10. format, lowercased, and stripped. This relies on
+    the regular expression published by Crossref to match the vast majority
+    of DOIs they have seen.
+
+    See: https://www.crossref.org/blog/dois-and-matching-regular-expressions/
     """
 
     if pd.isna(doi):
         return pd.NA
-
-    # normalize DOIs like doi:10.1088/1748-9326/ac413a
-    doi = doi.replace("doi:", "")
 
     # fix typo in DOIs like 0.1002/2014WR016668
     if doi.startswith("0."):
@@ -60,37 +61,14 @@ def normalize_doi(doi):
     # Remove fragments like https://doi.org/10.1371/journal.pone.0027275#aff1
     doi = urldefrag(doi).url
 
-    # fix typo in DOIs like http://dx.doi.org/DOI:
-    doi = re.sub(r"https?://dx.doi.org/DOI:\s*", "", doi)
-
-    # fix old dx.doi.org
-    doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", doi)
-
-    # fix typo in DOI URI like https:// doi.org/10.3390/agronomy13030727
-    doi = doi.replace("https:// doi.org/", "")
-
-    # ICRISAT typos
-    doi = doi.replace("ttps://doi.org/", "")
-    doi = doi.replace("https://10.", "10.")
-    doi = doi.replace("https://www.doi.org/", "")
-
-    # fix URLs that should be DOIs like https://www.tandfonline.com/doi/full/10.1080/23322039.2019.1640098
-    doi = re.sub(r"https?://www\.tandfonline\.com/doi/full/10.", "10.", doi)
-    doi = re.sub(
-        r"https?://bsssjournals\.onlinelibrary\.wiley\.com/doi/abs/10.", "10.", doi
-    )
-    doi = re.sub(r"https?://link\.springer.com/(book|chapter)/10\.", "10.", doi)
-    doi = re.sub(r"https?://www\.worldscientific\.com/worldscibooks/10\.", "10.", doi)
-    doi = re.sub(r"https?://www\.crcnetbase\.com/doi/abs/10\.", "10.", doi)
-    # Seems to be some old format of PLOS One URLs
-    doi = re.sub(r"https?://www\.plosone\.org/article/info:doi/10\.", "10.", doi)
-
     # fix Unicode non-printing characters like in 10.​1007/​s10113-016-0983-6
     doi = re.sub("\u200b", "", doi)
 
-    # Try to find either "doi" or "10.xxxx" in the string, otherwise return the
-    # string unmodified, as it is most likely not a DOI.
-    if not re.search(r"(doi|10\.\d{4,9})", doi):
+    # Extract the first matching DOI, in case there are multiple. If this doesn't
+    # match, the string probably doesn't contain a DOI so we can return it as is.
+    try:
+        doi = re.findall(r"10.\d{4,9}/[-._;()/:A-Z0-9]+", doi, flags=re.IGNORECASE)[0]
+    except IndexError:
         return doi
 
     # return the normalized DOI, and strip it just in case
