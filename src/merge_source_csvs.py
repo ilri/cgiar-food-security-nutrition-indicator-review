@@ -744,6 +744,8 @@ df_final["Volume"] = df_final["Volume"].str.replace(
 )
 # 11:7394 → 11
 df_final["Volume"] = df_final["Volume"].str.replace(r"^(\d+):.*", r"\1", regex=True)
+# Drop placeholder values like "-" meaning an article is in press
+df_final["Volume"] = df_final["Volume"].str.replace(r"^-$", "", regex=True)
 
 # Retrieve missing affiliations from OpenAlex
 logger.info("> Retrieving missing affiliations from OpenAlex...")
