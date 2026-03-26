@@ -421,8 +421,8 @@ df_final["DOI"] = df_final["DOI"].str.replace(r";$", "", regex=True)
 # be a DOI, not just a URL.
 df_final.loc[~df_final["DOI"].str.contains("https://doi.org/10."), "DOI"] = pd.NA
 
-logger.info(f"> Writing {total_number_records} records to /tmp/all.csv\n")
 df_final.to_csv("/tmp/all.csv", index=False)
+logger.info(f"> Wrote {total_number_records} records to /tmp/all.csv\n")
 
 # Determine the publication date by getting the earlier of the issue date and
 # the online date. The `axis=1` means we want to apply this function on each
@@ -848,5 +848,5 @@ df_final = df_final.filter(
 logger.info("Preparing dataset...")
 
 # Write to a CSV without an index column
-logger.info(f"Writing {df_final.shape[0]} records to /tmp/output.csv")
 df_final.to_csv("/tmp/output.csv", index=False)
+logger.info(f"> Wrote {df_final.shape[0]} records to /tmp/output.csv")
