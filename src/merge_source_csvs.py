@@ -434,15 +434,17 @@ df_final["Year"] = df_final["Publication date"].str.slice(start=0, stop=4)
 
 logger.info("Removing duplicates...")
 
+# Note to future self: use a bitwise AND to select rows where a DOI is duplicated
+# and the DOI is not NA, because we don't want to count NAs as duplicate.
+df_duplicates = df_final[df_final["DOI"].duplicated() & df_final["DOI"].notna()]
+duplicate_doi_count = df_duplicates.shape[0]
+# Note: we will write more duplicates to the file in append mode later
+df_duplicates.to_csv("/tmp/duplicates.csv", index=False)
+
 # Remove duplicates using the DOI as the unique identifier (skipping blanks)
 df_final = df_final[~df_final["DOI"].duplicated() | df_final["DOI"].isna()]
 
-# Update count of removed records
-removed = total_number_records - df_final.shape[0]
-logger.info(f"> Removed {removed} duplicate DOIs")
-
-# Check how many rows we have total before deduplicating titles
-total_number_records = df_final.shape[0]
+logger.info(f"> Removed {duplicate_doi_count} duplicate DOIs")
 
 # Collapse whitespace in preparation for title normalization and deduplication
 df_final["Title"] = (
@@ -458,33 +460,57 @@ df_final["Title"] = (
 df_final["Title Normalized"] = (
     df_final["Title"].str.cat(df_final["Type"]).str.strip().str.lower()
 )
+# Get duplicate rows according to the title + type key in our temporary column,
+# then drop it before writing so we don't have mismatched columns in the output.
+df_duplicates = df_final[df_final["Title Normalized"].duplicated()].drop(
+    "Title Normalized", axis="columns"
+)
+duplicate_title_count = df_duplicates.shape[0]
+# Now we append the duplicate records to the same file without the header
+df_duplicates.to_csv("/tmp/duplicates.csv", mode="a", header=False, index=False)
+
 df_final = df_final.drop_duplicates(subset=["Title Normalized"], keep="first")
 df_final = df_final.drop("Title Normalized", axis="columns")
 
-removed = total_number_records - df_final.shape[0]
-logger.info(f"> Removed {removed} duplicate titles\n")
+logger.info(f"> Removed {duplicate_title_count} duplicate titles")
+logger.info(
+    f"> Wrote {duplicate_doi_count + duplicate_title_count} records to /tmp/duplicates.csv\n"
+)
 
-logger.info(f"Processing remaining {df_final.shape[0]} records...")
+del df_duplicates
+
+# "Problematic" for lack of a better descriptor
+logger.info("Removing problematic records...")
 
 # Remove rows with titles containing "Annual Report". For this dataset there are
 # no false positives, but for others we should be more careful (matching along
 # with type for example).
-total_number_records = df_final.shape[0]
+df_removed = df_final[df_final["Title"].str.contains("Annual Report", case=False)]
+annual_report_count = df_removed.shape[0]
+df_removed.to_csv("/tmp/removed.csv", index=False)
 df_final = df_final[~df_final["Title"].str.contains("Annual Report", case=False)]
-removed = total_number_records - df_final.shape[0]
-logger.info(f"> Removed {removed} annual reports")
-
-# Update total
-total_number_records = df_final.shape[0]
+logger.info(f"> Removed {annual_report_count} annual reports")
 
 # Filter DOIs and other URLs by our `data/uris-to-remove.csv` list.
 df_uris_to_remove = pd.read_csv("data/uris-to-remove.csv")
+df_removed = df_final[
+    df_final["DOI"].isin(df_uris_to_remove["uri"])
+    | df_final["Repository link"].isin(df_uris_to_remove["uri"])
+]
+df_removed.to_csv("/tmp/removed.csv", mode="a", header=False, index=False)
+removed_uris_count = df_removed.shape[0]
 df_final = df_final[~df_final["DOI"].isin(df_uris_to_remove["uri"])]
 df_final = df_final[~df_final["Repository link"].isin(df_uris_to_remove["uri"])]
-removed = total_number_records - df_final.shape[0]
 logger.info(
-    f"> Removed {removed} problematic URIs (out of {df_uris_to_remove.shape[0]} considered)"
+    f"> Removed {removed_uris_count} problematic URIs (out of {df_uris_to_remove.shape[0]} considered)"
 )
+logger.info(
+    f"> Wrote {annual_report_count + removed_uris_count} records to /tmp/removed.csv\n"
+)
+
+del df_removed
+
+logger.info(f"Processing remaining {df_final.shape[0]} records...")
 
 # 2026-03-04: we agreed to normalize all report types to "Report".
 df_final["Type"] = df_final["Type"].str.replace(r"^.+ Report$", "Report", regex=True)
