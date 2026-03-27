@@ -390,7 +390,13 @@ df_cifor["Source"] = "CIFOR DSpace"
 df_cimmyt["Source"] = "CIMMYT DSpace"
 df_icrisat["Source"] = "ICRISAT OAR"
 
-logger.info("Merging sources...\n")
+logger.info("Merging sources...")
+logger.info(f"> CGSpace: {df_cgspace.shape[0]} records")
+logger.info(f"> MELSpace: {df_melspace.shape[0]} records")
+logger.info(f"> WorldFish: {df_worldfish.shape[0]} records")
+logger.info(f"> CIFOR: {df_cifor.shape[0]} records")
+logger.info(f"> CIMMYT: {df_cimmyt.shape[0]} records")
+logger.info(f"> ICRISAT: {df_icrisat.shape[0]} records\n")
 
 # Concatenate the data frames
 # See: https://stackoverflow.com/a/48052579
