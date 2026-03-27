@@ -516,6 +516,10 @@ del df_removed
 
 logger.info(f"Processing remaining {df_final.shape[0]} records...")
 
+# Write all DOIs to text for debugging
+df_final[df_final["DOI"].notna()]["DOI"].to_csv("data/out/dois.txt", header=False, index=False)
+logger.info(f"> Wrote {df_final[df_final["DOI"].notna()]["DOI"].shape[0]} DOIs to data/out/dois.txt")
+
 # 2026-03-04: we agreed to normalize all report types to "Report".
 df_final["Type"] = df_final["Type"].str.replace(r"^.+ Report$", "Report", regex=True)
 
@@ -692,9 +696,6 @@ df_final["Access rights"] = df_final["Access rights"].str.replace(
 df_final["Access rights"] = df_final["Access rights"].str.replace(
     "Timeless limited access", "Limited Access"
 )
-
-# Write all DOIs to text for debugging
-df_final["DOI"].to_csv("data/out/dois.txt", header=False, index=False)
 
 # Retrieve missing abstracts from OpenAlex
 logger.info("> Retrieving missing abstracts from OpenAlex...")
