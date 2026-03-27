@@ -19,7 +19,7 @@ logging.basicConfig(format="%(message)s")
 # that have a limited number of values. Use the pyarrow dtype backend because
 # pyarrow dtypes use significantly less memory than pandas default dtypes.
 df_cgspace = pd.read_csv(
-    "data/cgspace.csv",
+    "data/raw/cgspace.csv",
     dtype={
         "dcterms.accessRights": "category",
         "dcterms.language": "category",
@@ -83,7 +83,7 @@ df_cgspace["Type"] = df_cgspace["Type"].str.replace(
 df_cgspace["Usage rights"] = df_cgspace["Usage rights"].replace("Other", pd.NA)
 
 df_melspace = pd.read_csv(
-    "data/melspace.csv",
+    "data/raw/melspace.csv",
     dtype={
         "dc.identifier.status": "category",
         "dc.language": "category",
@@ -148,7 +148,7 @@ df_melspace = df_melspace.rename(
 )
 
 df_worldfish = pd.read_csv(
-    "data/worldfish.csv",
+    "data/raw/worldfish.csv",
     dtype={
         "cg.identifier.status": "category",
         "dc.language": "category",
@@ -208,7 +208,7 @@ df_worldfish["Authors"] = df_worldfish["Authors"].str.replace(
 )
 
 df_cifor = pd.read_csv(
-    "data/cifor.csv",
+    "data/raw/cifor.csv",
     dtype={
         "dc.language.iso": "category",
         "dc.rights.uri": "category",
@@ -271,7 +271,7 @@ df_cifor["Repository link"] = df_cifor["Repository link"].str.replace(
 )
 
 df_cimmyt = pd.read_csv(
-    "data/cimmyt.csv",
+    "data/raw/cimmyt.csv",
     dtype={
         "dc.rights.accesslevel": "category",
         "dc.type": "category",
@@ -352,7 +352,7 @@ df_cimmyt["Issue"] = df_cimmyt["Issue"].str.replace(r"^\d+;.+$", "", regex=True)
 df_cimmyt["Issue"] = df_cimmyt["Issue"].str.replace(r"^[Aa]rt.*$", "", regex=True)
 
 df_icrisat = pd.read_csv(
-    "data/icrisat-filtered.csv",
+    "data/raw/icrisat-filtered.csv",
     dtype={
         "Access rights": "category",
         "Publication date": "string[pyarrow]",
@@ -425,8 +425,8 @@ df_final["DOI"] = df_final["DOI"].str.replace(r";$", "", regex=True)
 # be a DOI, not just a URL.
 df_final.loc[~df_final["DOI"].str.contains("https://doi.org/10."), "DOI"] = pd.NA
 
-df_final.to_csv("/tmp/all.csv", index=False)
-logger.info(f"> Wrote {total_number_records} records to /tmp/all.csv\n")
+df_final.to_csv("data/out/all.csv", index=False)
+logger.info(f"> Wrote {total_number_records} records to data/out/all.csv\n")
 
 # Determine the publication date by getting the earlier of the issue date and
 # the online date. The `axis=1` means we want to apply this function on each
@@ -443,7 +443,7 @@ logger.info("Removing duplicates...")
 df_duplicates = df_final[df_final["DOI"].duplicated() & df_final["DOI"].notna()]
 duplicate_doi_count = df_duplicates.shape[0]
 # Note: we will write more duplicates to the file in append mode later
-df_duplicates.to_csv("/tmp/duplicates.csv", index=False)
+df_duplicates.to_csv("data/out/duplicates.csv", index=False)
 
 # Remove duplicates using the DOI as the unique identifier (skipping blanks)
 df_final = df_final[~df_final["DOI"].duplicated() | df_final["DOI"].isna()]
@@ -471,14 +471,14 @@ df_duplicates = df_final[df_final["Title Normalized"].duplicated()].drop(
 )
 duplicate_title_count = df_duplicates.shape[0]
 # Now we append the duplicate records to the same file without the header
-df_duplicates.to_csv("/tmp/duplicates.csv", mode="a", header=False, index=False)
+df_duplicates.to_csv("data/out/duplicates.csv", mode="a", header=False, index=False)
 
 df_final = df_final.drop_duplicates(subset=["Title Normalized"], keep="first")
 df_final = df_final.drop("Title Normalized", axis="columns")
 
 logger.info(f"> Removed {duplicate_title_count} duplicate titles")
 logger.info(
-    f"> Wrote {duplicate_doi_count + duplicate_title_count} records to /tmp/duplicates.csv\n"
+    f"> Wrote {duplicate_doi_count + duplicate_title_count} records to data/out/duplicates.csv\n"
 )
 
 del df_duplicates
@@ -491,7 +491,7 @@ logger.info("Removing problematic records...")
 # with type for example).
 df_removed = df_final[df_final["Title"].str.contains("Annual Report", case=False)]
 annual_report_count = df_removed.shape[0]
-df_removed.to_csv("/tmp/removed.csv", index=False)
+df_removed.to_csv("data/out/removed.csv", index=False)
 df_final = df_final[~df_final["Title"].str.contains("Annual Report", case=False)]
 logger.info(f"> Removed {annual_report_count} annual reports")
 
@@ -501,7 +501,7 @@ df_removed = df_final[
     df_final["DOI"].isin(df_uris_to_remove["uri"])
     | df_final["Repository link"].isin(df_uris_to_remove["uri"])
 ]
-df_removed.to_csv("/tmp/removed.csv", mode="a", header=False, index=False)
+df_removed.to_csv("data/out/removed.csv", mode="a", header=False, index=False)
 removed_uris_count = df_removed.shape[0]
 df_final = df_final[~df_final["DOI"].isin(df_uris_to_remove["uri"])]
 df_final = df_final[~df_final["Repository link"].isin(df_uris_to_remove["uri"])]
@@ -509,7 +509,7 @@ logger.info(
     f"> Removed {removed_uris_count} problematic URIs (out of {df_uris_to_remove.shape[0]} considered)"
 )
 logger.info(
-    f"> Wrote {annual_report_count + removed_uris_count} records to /tmp/removed.csv\n"
+    f"> Wrote {annual_report_count + removed_uris_count} records to data/out/removed.csv\n"
 )
 
 del df_removed
@@ -694,7 +694,7 @@ df_final["Access rights"] = df_final["Access rights"].str.replace(
 )
 
 # Write all DOIs to text for debugging
-df_final["DOI"].to_csv("/tmp/dois.txt", header=False, index=False)
+df_final["DOI"].to_csv("data/out/dois.txt", header=False, index=False)
 
 # Retrieve missing abstracts from OpenAlex
 logger.info("> Retrieving missing abstracts from OpenAlex...")
@@ -878,5 +878,5 @@ df_final = df_final.filter(
 logger.info("Preparing dataset...")
 
 # Write to a CSV without an index column
-df_final.to_csv("/tmp/output.csv", index=False)
-logger.info(f"> Wrote {df_final.shape[0]} records to /tmp/output.csv")
+df_final.to_csv("data/out/final.csv", index=False)
+logger.info(f"> Wrote {df_final.shape[0]} records to data/out/final.csv")

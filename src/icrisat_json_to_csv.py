@@ -248,8 +248,8 @@ def export_row(row):
     )
 
 
-input_file = "/tmp/icrisat.json"
-output_file = "data/icrisat.csv"
+input_file = "data/raw/icrisat.json"
+output_file = "data/raw/icrisat.csv"
 
 with open(input_file, "r") as f:
     icrisat_json = json.load(f)
