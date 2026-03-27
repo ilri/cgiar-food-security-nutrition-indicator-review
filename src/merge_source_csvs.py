@@ -406,6 +406,10 @@ df_final = pd.concat(
     join="outer",
 )
 
+# I think this technically saves memory. I see a ~60MB difference in mprof so I
+# guess it is worth it.
+del df_cgspace, df_melspace, df_worldfish, df_cifor, df_cimmyt, df_icrisat
+
 # Check how many rows we have total before removing any records
 total_number_records = df_final.shape[0]
 
