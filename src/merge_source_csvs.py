@@ -420,6 +420,8 @@ del df_cgspace, df_melspace, df_worldfish, df_cifor, df_cimmyt, df_icrisat
 total_number_records = df_final.shape[0]
 
 logger.info(f"Starting with {total_number_records} records...")
+df_final.to_csv("data/out/all.csv", index=False)
+logger.info(f"> Wrote {total_number_records} records to data/out/all.csv\n")
 
 # Normalize DOIs so we can deduplicate them.
 df_final["DOI"] = df_final["DOI"].apply(util.normalize_doi)
@@ -430,9 +432,6 @@ df_final["DOI"] = df_final["DOI"].str.replace(r";$", "", regex=True)
 # after attempting to normalize them above because in this dataset a DOI should
 # be a DOI, not just a URL.
 df_final.loc[~df_final["DOI"].str.contains("https://doi.org/10."), "DOI"] = pd.NA
-
-df_final.to_csv("data/out/all.csv", index=False)
-logger.info(f"> Wrote {total_number_records} records to data/out/all.csv\n")
 
 # Determine the publication date by getting the earlier of the issue date and
 # the online date. The `axis=1` means we want to apply this function on each
