@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# icrisat_json_to_csv.py v0.0.6
+# icrisat_json_to_csv.py v0.0.7
 #
 # Copyright Alan Orth.
 #
@@ -103,6 +103,11 @@ def export_row(row):
         issn = row["issn"]
     except KeyError:
         issn = None
+
+    try:
+        isbn = row["isbn"]
+    except KeyError:
+        isbn = None
 
     try:
         publisher = row["publisher"]
@@ -233,6 +238,7 @@ def export_row(row):
             "Publication date": date,
             "Journal": publication,
             "ISSN": issn,
+            "ISBN": isbn,
             "Publisher": publisher,
             "Volume": volume,
             "Issue": issue,
@@ -269,6 +275,7 @@ fieldnames = [
     "Publication date",
     "Journal",
     "ISSN",
+    "ISBN",
     "Publisher",
     "Volume",
     "Issue",
