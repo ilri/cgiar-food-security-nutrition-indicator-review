@@ -770,8 +770,9 @@ df_final["Publisher"] = df_final["Publisher"].str.replace(
 # Minor normalization of extents where we have something like pages. Normalize to
 # the most common in our set: either "p. 1-12" or "12 p.".
 # pp. 1-12 → p. 1-12
+# pp.1-12 → p. 1-12
 df_final["Pages"] = df_final["Pages"].str.replace(
-    r"^(pp\.|pages)\s+", "p. ", regex=True
+    r"^(pp\.|pages)\s*", "p. ", regex=True
 )
 # 32-38 → p. 32-38
 df_final["Pages"] = df_final["Pages"].str.replace(
