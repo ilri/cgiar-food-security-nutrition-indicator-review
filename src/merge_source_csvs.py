@@ -470,9 +470,13 @@ df_final["Title"] = (
 # both the title and the item type, we handle the case of false positives where
 # the same title is used by a journal article and a working paper, etc. For now
 # this seems to be enough, but certain datasets may have null types or titles
-# that will need some special handling.
+# that will need some special handling. Here we also strip trailing periods at
+# the end of the line because there are many occurrences of unnecessary periods
+# in titles, though some are legitimate, for example scientific names:
+#
+# > Gambart, C., Vanluchene, M., Swennen, R. and Carpentier, S. (2023). Exploring nitrogen use efficiency in Musa spp. Acta Hortic. 1367, 141-150 DOI: 10.17660/ActaHortic.2023.1367.16
 df_final["Title Normalized"] = (
-    df_final["Title"].str.cat(df_final["Type"]).str.strip().str.lower()
+    df_final["Title"].str.rstrip('.').str.cat(df_final["Type"]).str.strip().str.lower()
 )
 # Get duplicate rows according to the title + type key in our temporary column,
 # then drop it before writing so we don't have mismatched columns in the output.
