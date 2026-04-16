@@ -22,7 +22,7 @@ For the exact search terms used with each repository, see `src/update-sources.sh
 
 ## Data Sources
 
-CGIAR institutional repositories used in this dataset (sorted by total number of records):
+CGIAR institutional repositories used in this dataset (sorted by total number of records as of April, 2026):
 
 | Name        | URL                                        | Technology | Total Records |
 |-------------|--------------------------------------------|------------|---------------|
