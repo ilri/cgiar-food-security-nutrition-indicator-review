@@ -60,10 +60,13 @@ $ pip install -r requirements.txt
 Once the dependencies are installed you can run the pipeline:
 
 ```console
-$ ./src/merge_source_csvs.py
+$ ./src/merge_source_csvs.py 2>&1 | tee data/out/run.log
 ```
 
-This will use pre-harvested data from the `./data/raw` directory, as the harvest process can take many hours (up to 1 day). To update sources, use the `src/update_sources.sh` script. Caches are used where possible to speed up repeated runs.
+This will use pre-harvested data from the `./data/raw` directory and save a run log to `./data/out/run.log`. The final dataset is `./data/out/final.csv`.
+
+To get fresh date from sources, use the `src/update_sources.sh` script. Note that this can take many hours (or even days in the worst case). Caches are used where possible to speed up repeated runs.
+
 
 ## License
 This work is licensed under the [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html).
