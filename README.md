@@ -8,6 +8,11 @@ We used Crossref, Unpaywall, and OpenAlex to fill in gaps for missing metadata s
 
 This dataset supports secondary analyses of CGIAR’s thematic coverage over time and geography, enables the extraction of indicators for food and nutrition security research, and provides a reusable pipeline that can be extended to future harvests as repositories evolve.
 
+See:
+
+> Orth, Alan; Oluchi, Ezekannagha, 2026, "A comprehensive metadata dataset of CGIAR food security, nutrition, and food environment research outputs (2012–2024)", https://hdl.handle.net/20.500.11766.1/FK2/BXBRF9, MELDATA, V2
+
+
 ## Methodology
 
 Search CGIAR institutional repositories to find items matching the following criteria:
